@@ -22,7 +22,7 @@ class TrainingCatalogSeeder extends Seeder
         ];
 
         foreach ($programs as $program) {
-            TrainingProgram::updateOrCreate(
+            TrainingProgram::firstOrCreate(
                 ['slug' => $program['slug']],
                 [...$program, 'is_active' => true]
             );
@@ -35,7 +35,7 @@ class TrainingCatalogSeeder extends Seeder
         ];
 
         foreach ($batches as $batch) {
-            TrainingBatch::updateOrCreate(
+            TrainingBatch::firstOrCreate(
                 [
                     'program_slug' => $batch['program_slug'],
                     'start_date' => $batch['start_date'],

@@ -3,7 +3,10 @@
 .env.*
 **/.env
 **/.env.*
+node_modules/
+public/build/
 vendor/
+database/*.sqlite
 storage/logs/
 storage/private/
 storage/sessions/

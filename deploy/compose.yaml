@@ -19,6 +19,7 @@ services:
       retries: 12
 
   web:
+    image: migastraining-app:latest
     build:
       context: ..
       dockerfile: deploy/Dockerfile
@@ -31,7 +32,7 @@ services:
       APP_NAME: "MIGAS Training"
       APP_ENV: production
       APP_DEBUG: "false"
-      APP_KEY: ${APP_KEY:?Set APP_KEY in deploy/.env}
+      APP_KEY: ${APP_KEY:-}
       APP_URL: ${APP_URL:-https://migastraining.duckdns.org}
       APP_LOCALE: id
       APP_TIMEZONE: Asia/Jakarta
@@ -59,15 +60,16 @@ services:
       - migastraining-private:/var/www/html/storage/app/private
     healthcheck:
       test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1/health') === 'ok' ? 0 : 1);"]
-      interval: 30s
+      interval: 10s
       timeout: 5s
-      start_period: 25s
-      retries: 3
+      start_period: 30s
+      retries: 6
     networks:
       - database
       - caddy
 
   worker:
+    image: migastraining-app:latest
     build:
       context: ..
       dockerfile: deploy/Dockerfile
@@ -80,7 +82,7 @@ services:
     environment:
       APP_NAME: "MIGAS Training"
       APP_ENV: production
-      APP_KEY: ${APP_KEY:?Set APP_KEY in deploy/.env}
+      APP_KEY: ${APP_KEY:-}
       APP_URL: ${APP_URL:-https://migastraining.duckdns.org}
       APP_TIMEZONE: Asia/Jakarta
       DB_CONNECTION: mysql
@@ -90,6 +92,7 @@ services:
       DB_USERNAME: ${DB_USER:-migas_app}
       DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in deploy/.env}
       QUEUE_CONNECTION: database
+      CACHE_STORE: database
       FILESYSTEM_DISK: local
       MAIL_MAILER: ${MAIL_MAILER:-log}
       MAIL_HOST: ${MAIL_HOST:-}
@@ -104,6 +107,7 @@ services:
       - database
 
   scheduler:
+    image: migastraining-app:latest
     build:
       context: ..
       dockerfile: deploy/Dockerfile
@@ -116,7 +120,7 @@ services:
     environment:
       APP_NAME: "MIGAS Training"
       APP_ENV: production
-      APP_KEY: ${APP_KEY:?Set APP_KEY in deploy/.env}
+      APP_KEY: ${APP_KEY:-}
       APP_URL: ${APP_URL:-https://migastraining.duckdns.org}
       APP_TIMEZONE: Asia/Jakarta
       DB_CONNECTION: mysql
@@ -126,6 +130,9 @@ services:
       DB_USERNAME: ${DB_USER:-migas_app}
       DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in deploy/.env}
       QUEUE_CONNECTION: database
+      CACHE_STORE: database
+    volumes:
+      - migastraining-private:/var/www/html/storage/app/private
     networks:
       - database
 
