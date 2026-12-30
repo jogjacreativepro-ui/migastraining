@@ -1,15 +1,20 @@
 <?php
-declare(strict_types=1);
 
-require_once __DIR__ . '/../config/programs.php';
-$featuredPrograms = allPrograms();
+use Illuminate\Foundation\Application;
+use Illuminate\Http\Request;
 
-$instructors = [];
+define('LARAVEL_START', microtime(true));
 
-$articles = [
-    ['category' => 'Reliability', 'date' => 'Topik usulan', 'title' => 'Apa itu Reliability Centered Maintenance?', 'image' => 'https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?auto=format&fit=crop&w=900&q=85'],
-    ['category' => 'Diagnostics', 'date' => 'Topik usulan', 'title' => 'Kapan Vibration Analysis diperlukan?', 'image' => 'https://images.unsplash.com/photo-1581092795360-fd1ca04f0952?auto=format&fit=crop&w=900&q=85'],
-    ['category' => 'Diagnostics', 'date' => 'Topik usulan', 'title' => 'Memahami analisis pelumas dan kondisi mesin', 'image' => 'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=900&q=85'],
-];
+// Determine if the application is in maintenance mode...
+if (file_exists($maintenance = __DIR__.'/../storage/framework/maintenance.php')) {
+    require $maintenance;
+}
 
-require __DIR__ . '/../resources/views/pages/home.php';
+// Register the Composer autoloader...
+require __DIR__.'/../vendor/autoload.php';
+
+// Bootstrap Laravel and handle the request...
+/** @var Application $app */
+$app = require_once __DIR__.'/../bootstrap/app.php';
+
+$app->handleRequest(Request::capture());
