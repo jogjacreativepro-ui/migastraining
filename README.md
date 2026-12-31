@@ -1,44 +1,32 @@
-# MIGAS Training (Laravel 12 + Livewire + Filament + Tailwind CSS)
+# MIGAS Training
 
-Platform informasi pelatihan minyak, gas, keandalan aset, portal peserta, dan panel admin MIGAS Training.
+Website pelatihan industri berbasis PHP 8, MySQL, PDO, Tailwind CSS, dan JavaScript.
 
-## Tech Stack
-- **Backend**: Laravel 12 (PHP 8.2/8.3), MySQL 8.4 / SQLite
-- **Frontend**: Blade, Livewire, Alpine.js, Tailwind CSS v4 (Vite), Lucide Icons
-- **Admin Panel**: Filament (`/admin`)
-- **QR & Verifikasi**: `bacon/bacon-qr-code` (SVG lokal)
-- **Testing**: Pest PHP (`php artisan test`)
+## Menjalankan dengan XAMPP
 
-## Menjalankan Secara Lokal
-1. Instal dependensi PHP & Node:
-   ```sh
-   composer install
-   npm install
-   npm run build
-   ```
-2. Salin `.env.example` ke `.env`, atur koneksi database, lalu jalankan migrasi & seeder:
-   ```sh
-   php artisan key:generate
-   php artisan migrate --seed
-   ```
-3. Jalankan server pengembangan:
-   ```sh
-   php artisan serve
-   ```
-4. Untuk membuat akun admin Filament, daftarkan akun terlebih dahulu lewat `/register`, lalu jalankan:
-   ```sh
-   php artisan migas:promote-admin email@anda.com
-   ```
+1. Aktifkan Apache dan MySQL.
+2. Buka phpMyAdmin, buat database `migas_training` dengan collation `utf8mb4_unicode_ci`, pilih database tersebut, lalu impor `database/schema.sql`. Berkas ini membuat tabel katalog, jadwal, dan permintaan serta mengisi delapan program dan tiga tanggal usulan awal.
+3. Pengaturan lokal memakai `127.0.0.1`, database `migas_training`, user `root`, dan password kosong. Atur environment variables di bawah jika konfigurasi MySQL berbeda.
+4. Pastikan ekstensi `pdo_mysql` aktif di PHP.
+5. Buka `http://localhost/migas/public/`.
 
-## Pengujian
-```sh
-php artisan test
+## Deployment
+
+- Atur document root situs ke folder `public/`. Folder `config/`, `database/`, dan `resources/` harus tetap berada satu tingkat di atas `public/` dan tidak dapat diakses langsung melalui web.
+- Gunakan PHP 8.1+ dengan ekstensi `pdo_mysql` dan `mbstring`, serta MySQL 8+/MariaDB yang mendukung InnoDB dan `utf8mb4`.
+- Minta admin database membuat database aplikasi, lalu impor `database/schema.sql` ke database tersebut. Untuk database lama, jalankan `database/add-training-batches.sql`.
+- Atur variabel lingkungan PHP berikut di panel hosting atau konfigurasi server. Jangan simpan kredensial produksi di berkas publik.
+
+```text
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_NAME=migas_training
+DB_USER=nama_user_database
+DB_PASSWORD=password_database
 ```
 
-## Deployment (Docker + Caddy)
-1. Salin `deploy/.env.example` menjadi `deploy/.env` lalu isi `APP_KEY` dan password database.
-2. Jalankan:
-   ```sh
-   docker compose --env-file deploy/.env -f deploy/compose.yaml up -d --build
-   ```
-3. Endpoint `/health` mengembalikan `ok` bila koneksi database dan migrasi siap.
+- User database aplikasi cukup diberi hak `SELECT` pada `training_programs` dan hak `INSERT` pada `training_requests`. Jalankan perubahan schema dan seed memakai akun admin database saat deploy.
+- Aktifkan HTTPS untuk situs produksi. Form menggunakan session cookie aman pada HTTPS, token CSRF, validasi sisi server, serta prepared statements.
+- Tailwind CSS dan font Plus Jakarta Sans dimuat dari CDN, jadi server atau browser perlu akses internet agar tampilan lengkap. Video dan gambar hero berada di `public/assets/` dan disajikan lokal.
+
+Jika koneksi katalog belum tersedia, halaman tetap menampilkan delapan program cadangan. Formulir hanya menampilkan sukses setelah permintaan benar benar tersimpan ke database; kesalahan koneksi dicatat ke log PHP dan ditampilkan sebagai pesan ramah.
