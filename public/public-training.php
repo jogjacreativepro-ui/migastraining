@@ -46,7 +46,7 @@ require __DIR__ . '/../resources/views/components/header.php';
                 <?php if (!empty($batch['location'])): ?><div><dt class="font-semibold text-slate-500">Lokasi</dt><dd class="mt-1 font-bold text-navy"><?= htmlspecialchars($batch['location'], ENT_QUOTES, 'UTF-8') ?></dd></div><?php endif; ?>
               </dl>
               <dl class="meta-list"><div><dt>Batas daftar (WIB)</dt><dd><?= e($batch['registration_deadline']??'Belum diumumkan') ?></dd></div><div><dt>Sisa kuota</dt><dd><?= $isConfirmed && isset($batch['capacity']) ? max(0,(int)$batch['capacity']-(int)$batch['reserved']).' peserta' : 'Belum diumumkan' ?></dd></div><div><dt>Biaya</dt><dd><?= e($isConfirmed ? rupiah($batch['price']??null) : 'Belum diumumkan') ?></dd></div></dl>
-              <?php if (isset($batch['id']) && batchOpen($batch)): ?><a class="btn" href="enroll.php?batch=<?= (int)$batch['id'] ?>">Daftar pelatihan</a><?php else: ?><a href="contact.php?type=public&amp;program=<?= rawurlencode($batch['program_slug']) ?>" class="btn">Kirim Daftar Minat</a><?php endif; ?>
+              <?php if (isset($batch['id']) && batchOpen($batch)): ?><a class="btn" href="contact.php?type=public&amp;program=<?= rawurlencode($batch['program_slug']) ?>">Daftar pelatihan</a><?php else: ?><a href="contact.php?type=public&amp;program=<?= rawurlencode($batch['program_slug']) ?>" class="btn">Kirim Daftar Minat</a><?php endif; ?>
             </article>
           <?php endforeach; ?>
         </div>
